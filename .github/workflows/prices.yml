@@ -1,0 +1,22 @@
+name: Update prices
+on:
+  schedule:
+    - cron: '30 19 * * *'   # every day, about 6 am in Adelaide
+  workflow_dispatch: {}     # lets you run it by hand from the Actions tab
+permissions:
+  contents: write
+jobs:
+  prices:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/update_prices.py
+      - run: |
+          git config user.name "swap-well-prices"
+          git config user.email "swap-well-prices@users.noreply.github.com"
+          git add prices.json
+          git diff --cached --quiet || git commit -m "Daily prices"
+          git push
